@@ -1,3 +1,4 @@
+import html
 import json
 import time
 import streamlit as st
@@ -15,11 +16,10 @@ from engine.risk_scorer import (
 )
 
 # ==============================================================================
-# PAGE CONFIG & INSTITUTIONAL STYLING
+# PAGE CONFIG & INSTITUTIONAL UI STYLING
 # ==============================================================================
 st.set_page_config(
-    page_title="Hero Housing Finance | Autonomous Underwriting Engine",
-    page_icon="🏦",
+    page_title="Hero Housing Finance | Underwriting Workbench",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -27,37 +27,355 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    /* 1. Eliminate dead gap at the very top of the main container */
-    .block-container { 
-        padding-top: 1.0rem !important; 
-        padding-bottom: 1.5rem; 
+    /* Clean page chrome & tighter top spacing */
+    .block-container {
+        padding-top: 1.05rem !important;
+        padding-bottom: 2rem;
     }
-    
-    /* 2. Eliminate dead gap at the top of the sidebar */
-    [data-testid="stSidebar"] > div:first-child { 
-        padding-top: 1.0rem !important; 
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.05rem !important;
     }
-    
-    /* 3. Make Streamlit header transparent so it doesn't overlap banners */
-    header[data-testid="stHeader"] { 
-        background: transparent !important; 
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+    [data-testid="stAppDeployButton"],
+    [data-testid="stDeployButton"],
+    [data-testid="stHeaderActionElements"] {
+        display: none !important;
     }
 
-    .banner-box {
-        padding: 1.1rem 1.4rem;
-        border-radius: 10px;
-        margin-bottom: 1rem;
-        color: white;
+    /* Option A: Clean flat KPI subtext (removes cramped pill bubble & arrows) */
+    [data-testid="stMetricDelta"],
+    [data-testid="stMetricDelta"] > div {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin-top: 0.15rem !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        gap: 0 !important;
     }
-    .banner-green { background: linear-gradient(90deg, #0f5132 0%, #198754 100%); border-left: 8px solid #20c997; }
-    .banner-orange { background: linear-gradient(90deg, #664d03 0%, #d97706 100%); border-left: 8px solid #ffc107; }
-    .banner-red { background: linear-gradient(90deg, #58151c 0%, #dc3545 100%); border-left: 8px solid #ff6b6b; }
+    [data-testid="stMetricDelta"] svg {
+        display: none !important;
+    }
+
+    /* Sidebar modular type scale & spacing */
+    .brand-title {
+        font-size: 1.42rem;
+        font-weight: 700;
+        color: #f8fafc;
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+        margin-bottom: 0.2rem;
+    }
+    .brand-sub {
+        font-size: 0.88rem;
+        color: #94a3b8;
+        margin-bottom: 1.1rem;
+    }
+    .sidebar-section {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #cbd5e1;
+        margin: 1rem 0 0.5rem 0;
+    }
+    [data-testid="stSidebar"] .stRadio > div[role="radiogroup"] {
+        gap: 0.42rem;
+    }
+    [data-testid="stSidebar"] .stRadio label p {
+        font-size: 0.95rem !important;
+        color: #e2e8f0;
+        line-height: 1.35;
+    }
+    .profile-meta {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        padding: 0.78rem 0.9rem;
+        font-size: 0.88rem;
+        color: #cbd5e1;
+        line-height: 1.5;
+        margin: 0.55rem 0 0.95rem 0;
+    }
+    .profile-meta-name {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-bottom: 0.2rem;
+    }
+    .profile-meta-tag {
+        color: #94a3b8;
+        font-size: 0.84rem;
+        margin-bottom: 0.45rem;
+    }
+    .profile-meta-stats {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-top: 0.45rem;
+        border-top: 1px solid #1f2937;
+        font-size: 0.85rem;
+    }
+    .profile-meta-stats strong {
+        color: #f8fafc;
+    }
+
+    /* Full-width proportionally divided navigation tabs (BaseWeb selectors) */
+    [data-baseweb="tab-list"] {
+        display: flex !important;
+        width: 100% !important;
+        gap: 0.45rem !important;
+        border-bottom: 1px solid #1f2937 !important;
+        margin-bottom: 0.85rem !important;
+    }
+    [data-baseweb="tab-highlight"],
+    [data-baseweb="tab-border"] {
+        display: none !important;
+    }
+    button[data-baseweb="tab"] {
+        flex: 1 1 0% !important;
+        width: 25% !important;
+        justify-content: center !important;
+        padding: 0.68rem 0.75rem !important;
+        margin: 0 !important;
+        border-radius: 8px 8px 0 0 !important;
+        border-bottom: 2px solid transparent !important;
+        background: rgba(17, 24, 39, 0.45) !important;
+        transition: background 0.15s ease !important;
+    }
+    button[data-baseweb="tab"]:hover {
+        background: rgba(30, 41, 59, 0.85) !important;
+    }
+    button[data-baseweb="tab"] p {
+        font-size: 0.94rem !important;
+        font-weight: 600 !important;
+        color: #94a3b8 !important;
+        white-space: nowrap !important;
+    }
+    button[data-baseweb="tab"]:hover p {
+        color: #e2e8f0 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: #111827 !important;
+        border-bottom: 2px solid #ef4444 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #f8fafc !important;
+    }
+
+    /* Executive decision banner (div avoids clickable anchor link) */
+    .decision-card {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 10px;
+        padding: 1.15rem 1.4rem;
+        margin-bottom: 0.85rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 1.25rem;
+        align-items: center;
+    }
+    .accent-green { border-left: 5px solid #10b981; }
+    .accent-amber { border-left: 5px solid #f59e0b; }
+    .accent-red   { border-left: 5px solid #ef4444; }
+
+    .decision-eyebrow {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        margin-bottom: 0.25rem;
+    }
+    .decision-heading {
+        font-size: 1.48rem;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 1.2;
+        margin-bottom: 0.35rem;
+    }
+    .decision-reason {
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        line-height: 1.45;
+    }
+    .decision-score-box {
+        text-align: right;
+        border-left: 1px solid #1f2937;
+        padding-left: 1.25rem;
+        min-width: 210px;
+    }
+    .score-num {
+        font-size: 1.78rem;
+        font-weight: 700;
+        color: #f8fafc;
+        line-height: 1.1;
+    }
+    .score-num span {
+        font-size: 0.96rem;
+        font-weight: 500;
+        color: #94a3b8;
+    }
+    .score-meta {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-top: 0.32rem;
+        line-height: 1.45;
+    }
+
+    /* Compact callout strips */
+    .note-strip {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 0.78rem 1rem;
+        margin-bottom: 0.65rem;
+        font-size: 0.88rem;
+        color: #e2e8f0;
+        line-height: 1.5;
+    }
+    .note-blue  { border-left: 4px solid #3b82f6; }
+    .note-amber { border-left: 4px solid #f59e0b; }
+    .note-title {
+        font-weight: 600;
+        color: #f8fafc;
+        margin-bottom: 0.15rem;
+    }
+
+    /* Uniform 8-checkpoint grid cards & shared semantic badges */
+    .cp-card {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        padding: 0.88rem 0.98rem;
+        min-height: 114px;
+        margin-bottom: 0.75rem;
+    }
+    .cp-title {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 0.45rem;
+    }
+    .status-badge {
+        display: inline-block;
+        font-size: 0.71rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.18rem 0.55rem;
+        border-radius: 999px;
+        white-space: nowrap;
+        text-transform: uppercase;
+    }
+    .cp-card .status-badge {
+        margin-bottom: 0.45rem;
+    }
+    .badge-green   { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-amber   { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-red     { background: rgba(239, 68, 68, 0.16);  color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-neutral { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.30); }
+
+    .cp-desc {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        line-height: 1.42;
+    }
+
+    /* Clean wrapping tables with semantic status pills (Tabs 3 & 4) */
+    .ui-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 0.86rem;
+        margin-bottom: 0.85rem;
+    }
+    .ui-table th {
+        text-align: left;
+        padding: 0.62rem 0.8rem;
+        background: #0f172a;
+        color: #94a3b8;
+        font-size: 0.76rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #1f2937;
+    }
+    .ui-table td {
+        padding: 0.64rem 0.8rem;
+        color: #e2e8f0;
+        border-bottom: 1px solid #1f2937;
+        vertical-align: middle;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+    .ui-table tr:last-child td {
+        border-bottom: none;
+    }
+    .ui-table td.col-status {
+        width: 112px;
+        white-space: nowrap;
+    }
+    .ui-table td.col-check {
+        font-weight: 600;
+        color: #f1f5f9;
+        width: 34%;
+    }
+    .ui-table td.col-detail {
+        color: #cbd5e1;
+    }
+
+    /* Wrapping SHA-256 Digest & Governance metadata box */
+    .digest-box {
+        background: #0f172a;
+        border: 1px solid #1f2937;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.85rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8rem;
+        line-height: 1.6;
+        color: #cbd5e1;
+    }
+    .digest-row {
+        display: flex;
+        gap: 0.6rem;
+        align-items: baseline;
+    }
+    .digest-key {
+        color: #fbbf24;
+        min-width: 118px;
+        flex-shrink: 0;
+    }
+    .digest-val {
+        color: #e2e8f0;
+        word-break: break-all;
+    }
+
+    /* KFS Box */
     .kfs-box {
         background-color: #111827;
-        border: 1px solid #374151;
+        border: 1px solid #1f2937;
         border-radius: 8px;
-        padding: 1rem;
-        color: #e5e7eb;
+        padding: 1rem 1.15rem;
+        color: #e2e8f0;
+        font-size: 0.87rem;
+        line-height: 1.55;
+        margin-bottom: 1rem;
+    }
+    .kfs-box h4 {
+        margin: 0 0 0.65rem 0;
+        font-size: 0.96rem;
+        color: #93c5fd;
+    }
+    .kfs-box p {
+        margin: 0.32rem 0;
     }
     </style>
     """,
@@ -66,7 +384,7 @@ st.markdown(
 
 
 # ==============================================================================
-# CACHED RESOURCES (SUB-100ms EXECUTION)
+# CACHED RESOURCES & HELPERS
 # ==============================================================================
 @st.cache_resource
 def init_ml_engine():
@@ -78,6 +396,40 @@ def init_profiles():
     return load_applicant_profiles("data/applicant_profiles.json")
 
 
+def parse_profile_label(raw_label):
+    if "(" in raw_label:
+        head, tail = raw_label.split("(", 1)
+        return head.strip(), tail.rstrip(")").strip()
+    return raw_label.strip(), ""
+
+
+def fmt_inr_compact(amount):
+    if amount >= 100000:
+        return f"₹{amount / 100000:.2f}L"
+    return f"₹{amount:,.0f}"
+
+
+def render_status_table(rows, headers):
+    """Render a clean wrapping dark table with semantic color pills."""
+    head_html = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+    body_parts = []
+    for status_text, tone, check_name, detail_text in rows:
+        body_parts.append(
+            f"<tr>"
+            f'<td class="col-status"><span class="status-badge badge-{tone}">{html.escape(status_text)}</span></td>'
+            f'<td class="col-check">{html.escape(check_name)}</td>'
+            f'<td class="col-detail">{html.escape(detail_text)}</td>'
+            f"</tr>"
+        )
+    table_html = (
+        f'<table class="ui-table">'
+        f"<thead><tr>{head_html}</tr></thead>"
+        f"<tbody>{''.join(body_parts)}</tbody>"
+        f"</table>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
 model, explainer, global_importance = init_ml_engine()
 profiles = init_profiles()
 
@@ -85,37 +437,57 @@ profiles = init_profiles()
 # ==============================================================================
 # LEFT SIDEBAR: APPLICANT SELECTOR, HL/LAP SWITCHER & 7 STRESS SLIDERS
 # ==============================================================================
-st.sidebar.markdown("## 🏦 Hero Housing Finance")
-st.sidebar.caption("Autonomous Underwriting & Stress Terminal")
+st.sidebar.markdown(
+    """
+    <div class="brand-title">Hero Housing Finance</div>
+    <div class="brand-sub">Underwriting &amp; Stress Workbench</div>
+    """,
+    unsafe_allow_html=True,
+)
 
+st.sidebar.markdown('<div class="sidebar-section">1. Applicant Profile</div>', unsafe_allow_html=True)
 profile_keys = list(profiles.keys())
-selected_app_id = st.sidebar.selectbox(
-    "📂 1. Select Pre-Loaded Applicant",
+
+selected_app_id = st.sidebar.radio(
+    "Select Applicant",
     options=profile_keys,
-    format_func=lambda k: profiles[k]["profile_label"],
+    format_func=lambda k: parse_profile_label(profiles[k]["profile_label"])[0].replace(": ", " · "),
+    label_visibility="collapsed",
 )
 
 raw_profile = profiles[selected_app_id]
+short_name, scenario_note = parse_profile_label(raw_profile["profile_label"])
+st.sidebar.markdown(
+    f"""
+    <div class="profile-meta">
+        <div class="profile-meta-name">{html.escape(short_name)}</div>
+        <div class="profile-meta-tag">{html.escape(scenario_note) if scenario_note else "Pre-loaded applicant profile"}</div>
+        <div class="profile-meta-stats">
+            <div>Requested<br><strong>{fmt_inr_compact(raw_profile["requested_loan_amount"])}</strong></div>
+            <div style="text-align:right;">Declared Income<br><strong>₹{raw_profile["declared_monthly_income"]:,.0f}/mo</strong></div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-# Product Rulebook Radio Button (Home Loan vs LAP)
+st.sidebar.markdown('<div class="sidebar-section">2. Product Policy</div>', unsafe_allow_html=True)
 default_prod_idx = 0 if raw_profile["default_product"] == "HL" else 1
 selected_product_label = st.sidebar.radio(
-    "🏦 2. Product Policy Rulebook",
+    "Product Policy Rulebook",
     options=["Home Loan (HL)", "Loan Against Property (LAP)"],
     index=default_prod_idx,
-    horizontal=True,
     key=f"prod_radio_{selected_app_id}",
+    label_visibility="collapsed",
 )
 product_mode = "LAP" if "LAP" in selected_product_label else "HL"
 is_lap = product_mode == "LAP"
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### ⚙️ LIVE STRESS TEST OVERRIDES")
-
-# Dynamic key suffix ensures sliders snap back cleanly when switching applicants or product mode
+st.sidebar.markdown('<div class="sidebar-section">3. Stress Test Overrides</div>', unsafe_allow_html=True)
 state_key = f"{selected_app_id}_{product_mode}"
 
-st.sidebar.markdown("**👤 APPLICANT SHOCKS**")
+st.sidebar.caption("Applicant Shocks")
 income_haircut_pct = st.sidebar.slider(
     "Income Haircut (%)",
     min_value=0,
@@ -126,61 +498,61 @@ income_haircut_pct = st.sidebar.slider(
     key=f"inc_hc_{state_key}",
 )
 prop_val_drop_pct = st.sidebar.slider(
-    "Property Val Drop (%)",
+    "Property Valuation Drop (%)",
     min_value=0,
     max_value=30,
     value=0,
     step=5,
-    help="Simulates Distress Sale Value (DSV) or conservative valuation haircut.",
+    help="Simulates distress sale value or conservative valuation haircut.",
     key=f"prop_drop_{state_key}",
 )
 hidden_debt_emi = st.sidebar.slider(
-    "Hidden Debt (EMI ₹)",
+    "Hidden Debt EMI (₹/mo)",
     min_value=0,
     max_value=50000,
     value=0,
     step=2500,
-    help="Simulates undeclared EMI or recurring obligation discovered in AA bank statements.",
+    help="Simulates undeclared monthly obligations found in bank statements.",
     key=f"hid_debt_{state_key}",
 )
 build_delay_mths = st.sidebar.slider(
-    "Build Delay (Mths)",
+    "Construction Delay (Months)",
     min_value=0,
     max_value=36,
     value=0,
     step=6,
     disabled=is_lap,
-    help="For Under-Construction Home Loans: >=12m adds Pre-EMI + Rent double burden. (Disabled for LAP as LAP requires ready property).",
+    help="For under-construction Home Loans: 12+ months adds Pre-EMI and rent burden. Disabled for LAP.",
     key=f"delay_{state_key}",
 )
 
-st.sidebar.markdown("**🌐 MACRO SHOCKS**")
+st.sidebar.caption("Macro Shocks")
 roi_spike_bps = st.sidebar.slider(
-    "ROI Spike (bps)",
+    "Interest Rate Spike (bps)",
     min_value=0,
     max_value=300,
     value=0,
     step=25,
-    help="Simulates RBI Repo Rate floating-rate interest hikes (100 bps = +1.00% ROI).",
+    help="Simulates floating-rate repo hikes (100 bps = +1.00% ROI).",
     key=f"roi_bps_{state_key}",
 )
 default_max_tenor = 15 if is_lap else 25
 max_tenor_cap_yrs = st.sidebar.slider(
-    "Max Tenor Cap (Yrs)",
+    "Max Tenor Cap (Years)",
     min_value=5,
     max_value=30,
     value=default_max_tenor,
     step=1,
-    help="Compresses loan repayment tenure (e.g. retirement age or LAP policy cap).",
+    help="Compresses loan repayment tenure.",
     key=f"tenor_cap_{state_key}",
 )
 inflow_drop_pct = st.sidebar.slider(
-    "Inflow Drop (%)",
+    "Business Inflow Drop (%)",
     min_value=0,
     max_value=40,
     value=0,
     step=5,
-    help="Simulates business turnover / cashflow compression for MSME/LAP applicants.",
+    help="Simulates cashflow compression for self-employed / LAP borrowers.",
     key=f"inflow_drop_{state_key}",
 )
 
@@ -206,7 +578,7 @@ is_stressed = any([
 ])
 
 if is_stressed:
-    st.sidebar.warning("⚡ Live Stress / Policy Override Active")
+    st.sidebar.info("Stress override or product switch active.")
 
 
 # ==============================================================================
@@ -238,37 +610,54 @@ compute_ms = round((time.perf_counter() - t0) * 1000.0, 1)
 # TOP EXECUTIVE DECISION BANNER
 # ==============================================================================
 decision = final_out["decision"]
-color_cls = (
-    "banner-green"
+accent_cls = (
+    "accent-green"
     if final_out["decision_color"] == "green"
-    else ("banner-orange" if final_out["decision_color"] == "orange" else "banner-red")
+    else ("accent-amber" if final_out["decision_color"] == "orange" else "accent-red")
 )
-#Check '"APPROVE" in decision' so both Instant Approve & Auto-Approved with Risk Premium get ✅
-status_icon = "✅" if "APPROVE" in decision else ("⚠️" if "REFER" in decision else "🛑")
 
 base_m = pipeline_out["baseline_metrics"]
 stress_m = pipeline_out["stressed_metrics"]
 rbi_comp = pipeline_out["rbi_nhb_compliance"]
+trimmed = stress_m["loan_trim_triggered"] and decision != "INSTANT REJECT"
+is_rejected = decision == "INSTANT REJECT"
+
+if is_rejected:
+    banner_summary = final_out["primary_reasons"][0]
+elif trimmed and stress_m["risk_premium_bps"] > 0:
+    banner_summary = (
+        f"Risk-priced (+{stress_m['risk_premium_bps']} bps to {stress_m['roi']:.2f}%) and "
+        f"auto-trimmed from ₹{stress_m['requested_loan']:,.0f} to ₹{stress_m['viable_loan']:,.0f} "
+        f"to stay within {product_mode} LTV and FOIR caps."
+    )
+elif trimmed:
+    banner_summary = (
+        f"Loan auto-trimmed from ₹{stress_m['requested_loan']:,.0f} to ₹{stress_m['viable_loan']:,.0f} "
+        f"(LTV {stress_m['ltv']:.1f}%, FOIR {stress_m['foir']:.1f}%) to meet {product_mode} limits."
+    )
+elif stress_m["risk_premium_bps"] > 0:
+    banner_summary = (
+        f"Approved with +{stress_m['risk_premium_bps']} bps risk spread ({stress_m['roi']:.2f}% ROI); "
+        f"re-verified EMI ₹{stress_m['emi']:,.0f}/mo within {stress_m['max_foir_cap']:.0f}% FOIR cap."
+    )
+else:
+    banner_summary = "All policy, fraud, collateral, and risk-score checks passed for straight-through approval."
 
 st.markdown(
     f"""
-    <div class="banner-box {color_cls}">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-            <div>
-                <span style="font-size:0.85rem; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">
-                    Autonomous Underwriting Outcome • {selected_app_id} ({product_mode} Policy Rulebook)
-                </span>
-                <h2 style="margin:0.15rem 0; color:white;">{status_icon} {decision}</h2>
-                <span style="font-size:0.95rem; opacity:0.95;">
-                    <b>Primary Trigger:</b> {final_out['primary_reasons'][0]}
-                </span>
+    <div class="decision-card {accent_cls}">
+        <div>
+            <div class="decision-eyebrow">
+                Underwriting Outcome &nbsp;·&nbsp; {html.escape(short_name)} &nbsp;·&nbsp; {product_mode} Policy
             </div>
-            <div style="text-align:right; min-width:240px;">
-                <div style="font-size:1.65rem; font-weight:800;">Score: {risk_out['calibrated_score']} / 900</div>
-                <div style="font-size:0.85rem; opacity:0.9;">
-                    Est. PD: {risk_out['probability_of_default_pct']}% | RWA Weight: {rbi_comp['rwa_capital_weight_pct']} |
-                    SLA: {pipeline_out['total_api_latency_ms']}ms API + {compute_ms}ms ML
-                </div>
+            <div class="decision-heading">{html.escape(decision.title().replace("Roi", "ROI"))}</div>
+            <div class="decision-reason">{html.escape(banner_summary)}</div>
+        </div>
+        <div class="decision-score-box">
+            <div class="score-num">{risk_out['calibrated_score']} <span>/ 900</span></div>
+            <div class="score-meta">
+                Est. PD: {risk_out['probability_of_default_pct']}% &nbsp;·&nbsp; RWA: {rbi_comp['rwa_capital_weight_pct']}<br>
+                API: {pipeline_out['total_api_latency_ms']}ms &nbsp;·&nbsp; Compute: {compute_ms}ms
             </div>
         </div>
     </div>
@@ -277,46 +666,57 @@ st.markdown(
 )
 
 # ==============================================================================
-# AUTO-LOAN TRIM CALLOUT & 4 CORE KPI METRIC CARDS (ZERO TRUNCATION)
+# COMPACT PRICING & LOAN TRIM STRIPS + 4 KPI METRIC CARDS
 # ==============================================================================
-trimmed = stress_m["loan_trim_triggered"] and final_out["decision"] != "INSTANT REJECT"
-is_rejected = final_out["decision"] == "INSTANT REJECT"
-prefix_lbl = "Post-Trim" if trimmed else "Stressed"
-
-# Show Risk-Based Auto-Pricing Callout whenever minor friction is priced in
-if stress_m["risk_premium_bps"] > 0 and final_out["decision"] != "INSTANT REJECT":
-    st.info(
-        f"📈 **PROGRAMMATIC RISK-BASED AUTO-PRICING (+{stress_m['risk_premium_pct']:.2f}% ROI / +{stress_m['risk_premium_bps']} bps):** "
-        f"Detected minor friction (`{', '.join(stress_m['pricing_triggers'])}`). "
-        f"Instead of manual human escalation, the engine automatically scaled the interest rate from "
-        f"`{base_m['roi']:.2f}%` to **`{stress_m['roi']:.2f}%`**, recalculated EMI (`₹{stress_m['emi']:,.0f}/mth`), and verified affordability (`FOIR: {stress_m['foir']:.1f}%`)."
+if stress_m["risk_premium_bps"] > 0 and not is_rejected:
+    triggers_clean = ", ".join(stress_m["pricing_triggers"])
+    st.markdown(
+        f"""
+        <div class="note-strip note-blue">
+            <div class="note-title">Risk-Based Pricing Applied (+{stress_m['risk_premium_pct']:.2f}% / +{stress_m['risk_premium_bps']} bps)</div>
+            Triggers: {html.escape(triggers_clean)} &nbsp;·&nbsp;
+            Rate adjusted from {base_m['roi']:.2f}% to <strong>{stress_m['roi']:.2f}%</strong> &nbsp;·&nbsp;
+            Recalculated EMI: <strong>₹{stress_m['emi']:,.0f}/mo</strong> (FOIR {stress_m['foir']:.1f}%)
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 if trimmed:
-    st.warning(
-        f"✂️ **AUTOMATED LOAN TRIM / COUNTER-OFFER APPLIED (RBI/NHB Ceiling Guardrail):** "
-        f"Requested loan of **₹{stress_m['requested_loan']:,.0f}** breached the **{product_mode}** policy ceiling "
-        f"(Raw LTV: `{stress_m['raw_ltv']:.1f}%` vs `{stress_m['statutory_ltv_cap']:.0f}%` Cap | Raw FOIR: `{stress_m['raw_foir']:.1f}%` vs `{stress_m['max_foir_cap']:.0f}%` Cap). "
-        f"Instead of an outright rejection, the engine automatically down-sized the sanction to the maximum viable limit of "
-        f"**₹{stress_m['viable_loan']:,.0f}** (`-₹{stress_m['loan_trim_shortfall']:,.0f}` trim), bringing LTV to **{stress_m['ltv']:.1f}%** and FOIR to **{stress_m['foir']:.1f}%**."
+    st.markdown(
+        f"""
+        <div class="note-strip note-amber">
+            <div class="note-title">Automated Loan Trim Counter-Offer ({product_mode} Cap Guardrail)</div>
+            Requested <strong>₹{stress_m['requested_loan']:,.0f}</strong> breached caps
+            (Raw LTV {stress_m['raw_ltv']:.1f}% vs {stress_m['statutory_ltv_cap']:.0f}% cap,
+            Raw FOIR {stress_m['raw_foir']:.1f}% vs {stress_m['max_foir_cap']:.0f}% cap) &nbsp;·&nbsp;
+            Downsized by <strong>₹{stress_m['loan_trim_shortfall']:,.0f}</strong> to
+            <strong>₹{stress_m['viable_loan']:,.0f}</strong>
+            (Final LTV {stress_m['ltv']:.1f}%, FOIR {stress_m['foir']:.1f}%)
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
+prefix_lbl = "Post-Trim" if trimmed else "Stressed"
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
+    foir_ok = stress_m["foir"] <= stress_m["max_foir_cap"]
     st.metric(
-        label=f"{prefix_lbl} FOIR (Cap: {stress_m['max_foir_cap']:.0f}%)",
+        label=f"{prefix_lbl} FOIR (Cap {stress_m['max_foir_cap']:.0f}%)",
         value=f"{stress_m['foir']:.1f}%",
-        delta=f"Trimmed from {stress_m['raw_foir']:.1f}%" if trimmed else ("Within Policy Bound" if stress_m["foir"] <= stress_m["max_foir_cap"] else "Breached Cap"),
-        delta_color="normal" if stress_m["foir"] <= stress_m["max_foir_cap"] else "inverse",
+        delta=f"Trimmed from {stress_m['raw_foir']:.1f}%" if trimmed else ("Within policy" if foir_ok else "Breached cap"),
+        delta_color="off" if trimmed else ("normal" if foir_ok else "inverse"),
     )
 
 with col2:
+    ltv_ok = stress_m["ltv"] <= stress_m["statutory_ltv_cap"]
     st.metric(
-        label=f"{prefix_lbl} LTV (Cap: {stress_m['statutory_ltv_cap']:.0f}%)",
+        label=f"{prefix_lbl} LTV (Cap {stress_m['statutory_ltv_cap']:.0f}%)",
         value=f"{stress_m['ltv']:.1f}%",
-        delta=f"Trimmed from {stress_m['raw_ltv']:.1f}%" if trimmed else ("Compliant" if stress_m["ltv"] <= stress_m["statutory_ltv_cap"] else "Breached Cap"),
-        delta_color="normal" if stress_m["ltv"] <= stress_m["statutory_ltv_cap"] else "inverse",
+        delta=f"Trimmed from {stress_m['raw_ltv']:.1f}%" if trimmed else ("Within cap" if ltv_ok else "Breached cap"),
+        delta_color="off" if trimmed else ("normal" if ltv_ok else "inverse"),
     )
 
 with col3:
@@ -324,87 +724,115 @@ with col3:
         label=f"Viable Sanction ({stress_m['tenor']}Y @ {stress_m['roi']:.2f}%)",
         value="₹0" if is_rejected else f"₹{stress_m['viable_loan']:,.0f}",
         delta=(
-            f"Declined (Req EMI: ₹{stress_m['raw_emi']:,.0f})"
+            f"Declined (Req EMI ₹{stress_m['raw_emi']:,.0f})"
             if is_rejected
             else (
-                f"EMI: ₹{stress_m['emi']:,.0f} (-₹{stress_m['loan_trim_shortfall']/100000:.1f}L Trim)"
+                f"EMI ₹{stress_m['emi']:,.0f} (-₹{stress_m['loan_trim_shortfall'] / 100000:.1f}L)"
                 if trimmed
-                else f"EMI: ₹{stress_m['emi']:,.0f}/mth (100%)"
+                else f"EMI ₹{stress_m['emi']:,.0f}/mo"
             )
         ),
-        delta_color="inverse" if is_rejected else ("normal" if not trimmed else "off"),
+        delta_color="inverse" if is_rejected else "off",
     )
 
 with col4:
     tri = pipeline_out["triangulation"]
     st.metric(
-        label="DPI Triangulation Confidence",
+        label="Data Triangulation Confidence",
         value=f"{tri['data_confidence_score']:.1f}%",
-        delta=f"Var: {tri['income_variance_pct']:.1f}% | DSCR: {stress_m['dscr']:.2f}x",
-        delta_color="normal" if tri["income_variance_pct"] <= 10.0 else "inverse",
+        delta=f"Var {tri['income_variance_pct']:.1f}% · DSCR {stress_m['dscr']:.2f}x",
+        delta_color="off" if tri["income_variance_pct"] <= 10.0 else "inverse",
     )
 
 
 # ==============================================================================
-# 4 INTERACTIVE TABS COVERING ALL 8 REQUIRED CHECKPOINTS
+# 4 PROPORTIONATELY DIVIDED FULL-WIDTH TABS
 # ==============================================================================
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🔗 1. 8-Point Pipeline & Data Flow",
-    "📊 2. Risk Scorecard & TreeSHAP",
-    "🕵️ 3. Fraud, Property & Live PDF Lab",
-    "⚖️ 4. RBI/NHB Compliance, KFS & Audit",
+    "1. Pipeline & Data",
+    "2. Risk & TreeSHAP",
+    "3. Fraud & PDF Lab",
+    "4. Compliance & Audit",
 ])
 
+# Shared checkpoint flags used across Tabs 1 and 4
+cp1_ok = tri["data_confidence_score"] >= 80.0
+cp2_ok = (stress_m["foir"] <= stress_m["max_foir_cap"]) and (stress_m["ltv"] <= stress_m["statutory_ltv_cap"])
+cp3_ok = (
+    (not raw_profile["aa_cashflow_api"]["circular_txn_flag"])
+    and (not raw_profile["kyc_aml_api"]["aml_sanction_hit"])
+    and (tri["income_variance_pct"] <= 20.0)
+)
+cp4_ok = risk_out["calibrated_score"] >= 600
+cp5_ok = (not raw_profile["property_cersai_api"]["existing_lien_found"]) and (not pipeline_out["doc_forensics"]["tamper_detected"])
+cp6_ok = stress_m["ltv"] <= stress_m["statutory_ltv_cap"]
+
 
 # ------------------------------------------------------------------------------
-# TAB 1: 8-POINT PIPELINE FLOW & DPI DATA TRIANGULATION (CHECKPOINTS 1 & 2)
+# TAB 1: 8-POINT PIPELINE FLOW & INCOME TRIANGULATION
 # ------------------------------------------------------------------------------
 with tab1:
-    st.subheader("End-to-End 8-Checkpoint Autonomous Pipeline Status")
+    st.subheader("8-Checkpoint Pipeline Status")
 
-    cp1_ok = tri["data_confidence_score"] >= 80.0
-    cp2_ok = (stress_m["foir"] <= stress_m["max_foir_cap"]) and (stress_m["ltv"] <= stress_m["statutory_ltv_cap"])
-    cp3_ok = (not raw_profile["aa_cashflow_api"]["circular_txn_flag"]) and (not raw_profile["kyc_aml_api"]["aml_sanction_hit"]) and (tri["income_variance_pct"] <= 20.0)
-    cp4_ok = risk_out["calibrated_score"] >= 600
-    cp5_ok = (not raw_profile["property_cersai_api"]["existing_lien_found"]) and (not pipeline_out["doc_forensics"]["tamper_detected"])
-    cp6_ok = stress_m["ltv"] <= stress_m["statutory_ltv_cap"]
+    if is_rejected:
+        cp7_badge, cp7_tone = "REJECTED", "red"
+    elif "TRIMMED" in decision:
+        cp7_badge, cp7_tone = "REFER (TRIMMED)", "amber"
+    elif "REFER" in decision:
+        cp7_badge, cp7_tone = "REFER", "amber"
+    elif "RISK PREMIUM" in decision:
+        cp7_badge, cp7_tone = "APPROVED (+ROI)", "green"
+    else:
+        cp7_badge, cp7_tone = "APPROVED", "green"
 
     checkpoints_summary = [
-        ("1. Integrate Data Sources", "✅ PASS" if cp1_ok else "⚠️ VARIANCE", f"6 APIs ({pipeline_out['total_api_latency_ms']}ms) | Conf: {tri['data_confidence_score']}%"),
-        ("2. Eligibility & Policy", "✅ PASS" if cp2_ok else "🛑 BREACH", f"{product_mode} | FOIR: {stress_m['foir']}% | LTV: {stress_m['ltv']}%"),
-        ("3. Fraud & KYC/AML", "✅ PASS" if cp3_ok else "🛑 FRAUD HIT", f"CKYC: {raw_profile['kyc_aml_api']['name_match_score']}% | Round-Trip: {raw_profile['aa_cashflow_api']['circular_txn_flag']}"),
-        ("4. Risk Scoring", "✅ PRIME" if risk_out["calibrated_score"] >= 750 else ("⚠️ REFER" if cp4_ok else "🛑 HIGH RISK"), f"Score: {risk_out['calibrated_score']}/900 (PD: {risk_out['probability_of_default_pct']}%)"),
-        ("5. Documents & Property", "✅ PASS" if cp5_ok else "🛑 KNOCKOUT", f"CERSAI Lien: {raw_profile['property_cersai_api']['existing_lien_found']} | PDF Valid: {not pipeline_out['doc_forensics']['tamper_detected']}"),
-        ("6. Compliance Checks", "✅ PASS" if cp6_ok else "🛑 LTV CAP FAIL", f"Cap: {stress_m['statutory_ltv_cap']}% | RWA: {rbi_comp['rwa_capital_weight_pct']} | KFS Ready"),
-        ("7. Instant Decisioning", f"{status_icon} {decision[:18]}", f"Status: {pipeline_out['rule_engine_status']}"),
-        ("8. Explainability & Audit", "✅ AUDIT-READY", f"TreeSHAP | SHA: {final_out['audit_packet']['sha256_payload_signature'][:10]}..."),
+        ("1. Data Sources", "PASS" if cp1_ok else "VARIANCE", "green" if cp1_ok else "amber",
+         f"6 endpoints ({pipeline_out['total_api_latency_ms']}ms) · Conf {tri['data_confidence_score']}%"),
+        ("2. Eligibility & Policy", "PASS" if cp2_ok else "BREACH", "green" if cp2_ok else "red",
+         f"{product_mode} · FOIR {stress_m['foir']}% · LTV {stress_m['ltv']}%"),
+        ("3. Fraud & KYC/AML", "PASS" if cp3_ok else "FRAUD HIT", "green" if cp3_ok else "red",
+         f"CKYC {raw_profile['kyc_aml_api']['name_match_score']}% · Circular: {raw_profile['aa_cashflow_api']['circular_txn_flag']}"),
+        ("4. Risk Scoring", "PRIME" if risk_out["calibrated_score"] >= 750 else ("REFER" if cp4_ok else "HIGH RISK"),
+         "green" if risk_out["calibrated_score"] >= 750 else ("amber" if cp4_ok else "red"),
+         f"Score {risk_out['calibrated_score']}/900 · PD {risk_out['probability_of_default_pct']}%"),
+        ("5. Documents & Property", "PASS" if cp5_ok else "KNOCKOUT", "green" if cp5_ok else "red",
+         f"CERSAI Lien: {raw_profile['property_cersai_api']['existing_lien_found']} · PDF Valid: {not pipeline_out['doc_forensics']['tamper_detected']}"),
+        ("6. Compliance Checks", "PASS" if cp6_ok else "LTV FAIL", "green" if cp6_ok else "red",
+         f"Cap {stress_m['statutory_ltv_cap']}% · RWA {rbi_comp['rwa_capital_weight_pct']} · KFS Ready"),
+        ("7. Instant Decisioning", cp7_badge, cp7_tone,
+         f"Engine status: {pipeline_out['rule_engine_status']}"),
+        ("8. Explainability & Audit", "AUDIT-READY", "green",
+         f"TreeSHAP · SHA {final_out['audit_packet']['sha256_payload_signature'][:10]}..."),
     ]
 
-    # Render in 2 separate rows of 4 columns so Row 2 aligns horizontally
-    row1_cols = st.columns(4)
-    for idx in range(4):
-        title, badge, desc = checkpoints_summary[idx]
-        with row1_cols[idx]:
-            st.info(f"**{title}**\n\n**{badge}**\n\n{desc}")
-
-    row2_cols = st.columns(4)
-    for idx in range(4, 8):
-        title, badge, desc = checkpoints_summary[idx]
-        with row2_cols[idx - 4]:
-            st.info(f"**{title}**\n\n**{badge}**\n\n{desc}")
+    for row_start in (0, 4):
+        cols = st.columns(4)
+        for i in range(4):
+            title, badge, tone, desc = checkpoints_summary[row_start + i]
+            with cols[i]:
+                st.markdown(
+                    f"""
+                    <div class="cp-card">
+                        <div class="cp-title">{html.escape(title)}</div>
+                        <div class="status-badge badge-{tone}">{html.escape(badge)}</div>
+                        <div class="cp-desc">{html.escape(desc)}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
     st.markdown("---")
     left_t1, right_t1 = st.columns([1.05, 1.15])
 
     with left_t1:
-        st.markdown("#### 🔍 Multi-Source Income Triangulation (Checkpoint 1)")
+        st.markdown("#### Multi-Source Income Triangulation")
         tri_df = pd.DataFrame({
             "Source": [
-                "1. Applicant Declared",
-                "2. Sahamati AA (Bank Credit)",
-                "3. EPFO PF Implied Pay",
-                "4. Form 26AS (Tax TDS)",
-                "5. Post-Shock Effective",
+                "Applicant Declared",
+                "Sahamati AA (Bank)",
+                "EPFO Implied Pay",
+                "Form 26AS (TDS)",
+                "Post-Shock Effective",
             ],
             "Monthly Income (₹)": [
                 tri["declared_income"],
@@ -421,7 +849,7 @@ with tab1:
                 orientation="h",
                 text=[f"₹{v:,.0f}" for v in tri_df["Monthly Income (₹)"]],
                 textposition="auto",
-                marker_color=["#60a5fa", "#34d399", "#34d399", "#34d399", "#fbbf24"],
+                marker_color=["#3b82f6", "#10b981", "#10b981", "#10b981", "#f59e0b"],
             )
         )
         fig_tri.update_layout(
@@ -429,22 +857,24 @@ with tab1:
             margin=dict(l=10, r=10, t=10, b=10),
             xaxis_title="Monthly Income (₹)",
             yaxis=dict(autorange="reversed"),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         st.plotly_chart(fig_tri, use_container_width=True)
 
     with right_t1:
-        st.markdown("#### ⚡ Baseline vs. Post-Shock Sensitivity (Checkpoint 2)")
+        st.markdown("#### Baseline vs. Post-Shock Sensitivity")
         comp_df = pd.DataFrame({
             "Metric": [
                 "Effective Income",
-                "Accepted Property Val",
-                "Applicable ROI (%)",
-                "Effective Loan Tenor",
+                "Accepted Property Value",
+                "Applicable ROI",
+                "Loan Tenor",
                 "Monthly EMI",
-                "FOIR % (Debt/Income)",
-                "LTV % (Loan/Value)",
+                "FOIR (Debt / Income)",
+                "LTV (Loan / Value)",
             ],
-            "Baseline API": [
+            "Baseline": [
                 f"₹{tri['aa_verified_income']:,.0f}",
                 f"₹{base_m['prop_val']:,.0f}",
                 f"{base_m['roi']:.2f}%",
@@ -465,33 +895,33 @@ with tab1:
         })
         st.dataframe(comp_df, use_container_width=True, hide_index=True)
 
-    with st.expander("📡 View Parallel DPI API Latencies & Raw JSON Payloads (6 External Endpoints)"):
+    with st.expander("Simulated Endpoint Latencies & Raw Profile JSON (6 Endpoints)"):
         api_col1, api_col2 = st.columns([1, 2])
         with api_col1:
-            st.markdown("**Simulated Parallel API Gateway SLA**")
+            st.markdown("**Configured Endpoint Latencies**")
             lat_df = pd.DataFrame(
                 list(pipeline_out["api_latencies_ms"].items()),
-                columns=["External DPI / Bureau Endpoint", "Latency (ms)"],
+                columns=["Endpoint", "Latency (ms)"],
             )
             st.dataframe(lat_df, use_container_width=True, hide_index=True)
         with api_col2:
-            st.markdown("**Raw Consented JSON Payload**")
+            st.markdown("**Profile Input Payload**")
             st.json(raw_profile)
 
 
 # ------------------------------------------------------------------------------
-# TAB 2: RISK SCORECARD & TREESHAP EXPLAINABILITY (CHECKPOINTS 4 & 8)
+# TAB 2: RISK SCORECARD & TREESHAP EXPLAINABILITY
 # ------------------------------------------------------------------------------
 with tab2:
-    st.subheader("Explainable AI (XAI) Credit Risk Scorecard — XGBoost + Local TreeSHAP")
+    st.subheader("Credit Risk Scorecard — XGBoost & Local TreeSHAP")
 
     shap_col, pillar_col = st.columns([1.35, 1])
 
     with shap_col:
-        st.markdown("#### 📉 Local TreeSHAP Waterfall — How This Exact Score Was Produced")
+        st.markdown("#### Local TreeSHAP Waterfall")
         st.caption(
-            f"Shows exact point contributions moving from the **Base Portfolio Score ({risk_out['base_score']})** "
-            f"to the applicant's **Final Calibrated Score ({risk_out['calibrated_score']}/900)**."
+            f"Point contributions from Base Portfolio Score ({risk_out['base_score']}) "
+            f"to Final Calibrated Score ({risk_out['calibrated_score']}/900)."
         )
 
         fig_shap = go.Figure(
@@ -505,7 +935,7 @@ with tab2:
                 + [f"{pts:+.1f}" for pts in risk_out["shap_points"]]
                 + [f"{risk_out['calibrated_score']}"],
                 textposition="outside",
-                connector={"line": {"color": "#6b7280"}},
+                connector={"line": {"color": "#64748b"}},
                 increasing={"marker": {"color": "#10b981"}},
                 decreasing={"marker": {"color": "#ef4444"}},
                 totals={"marker": {"color": "#3b82f6"}},
@@ -515,19 +945,21 @@ with tab2:
             height=430,
             margin=dict(l=10, r=10, t=25, b=85),
             xaxis=dict(tickangle=-28),
-            yaxis=dict(title="Internal Risk Score (300–900 Scale)", range=[250, 960]),
+            yaxis=dict(title="Internal Risk Score (300–900)", range=[250, 960]),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         st.plotly_chart(fig_shap, use_container_width=True)
 
     with pillar_col:
-        st.markdown("#### 🏛️ 4-Pillar Weighted Risk Breakdown")
+        st.markdown("#### 4-Pillar Heuristic Indicators")
         for pillar_name, p_score in risk_out["pillar_scores"].items():
-            st.write(f"**{pillar_name}:** `{p_score} / 100`")
+            st.markdown(f"**{pillar_name}** — {p_score} / 100")
             st.progress(int(p_score))
 
         st.markdown("---")
-        st.markdown("#### 🌐 Global SHAP Model Governance (RBI MRMF)")
-        st.caption("Mean absolute feature impact across reference mortgage portfolio:")
+        st.markdown("#### Global SHAP Feature Impact")
+        st.caption("Mean absolute point impact across the 150-row reference set:")
         glob_df = pd.DataFrame(
             list(risk_out["global_shap_dict"].items()),
             columns=["Feature", "Mean Impact (Pts)"],
@@ -538,63 +970,82 @@ with tab2:
                 x=glob_df["Mean Impact (Pts)"],
                 y=glob_df["Feature"],
                 orientation="h",
-                marker_color="#8b5cf6",
+                marker_color="#6366f1",
                 text=[f"{v:.1f} pts" for v in glob_df["Mean Impact (Pts)"]],
                 textposition="auto",
             )
         )
-        fig_glob.update_layout(height=230, margin=dict(l=10, r=10, t=5, b=10))
+        fig_glob.update_layout(
+            height=230,
+            margin=dict(l=10, r=10, t=5, b=10),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
         st.plotly_chart(fig_glob, use_container_width=True)
 
 
 # ------------------------------------------------------------------------------
-# TAB 3: FRAUD FORENSICS, PROPERTY & LIVE PDF SANDBOX (CHECKPOINTS 3 & 5)
+# TAB 3: FRAUD FORENSICS, PROPERTY & LIVE PDF SANDBOX (SEMANTIC COLOR PILLS)
 # ------------------------------------------------------------------------------
 with tab3:
-    st.subheader("Automated KYC/AML, Bank Statement Forensics & Digital Collateral Verification")
+    st.subheader("KYC/AML, Cashflow Forensics & Collateral Checks")
 
     f_col1, f_col2 = st.columns(2)
 
     with f_col1:
-        st.markdown("#### 🕵️ Checkpoint 3: KYC/AML & AA Cashflow Forensics")
+        st.markdown("#### KYC/AML & Bank Cashflow Forensics")
         kyc = raw_profile["kyc_aml_api"]
         aa = raw_profile["aa_cashflow_api"]
+        bounces = int(aa["ecs_bounces_last_6m"])
+
+        if bounces == 0:
+            bounce_lbl, bounce_tone = "0 Bounces", "green"
+        elif bounces == 1:
+            bounce_lbl, bounce_tone = "1 Bounce", "amber"
+        else:
+            bounce_lbl, bounce_tone = f"{bounces} Bounces", "red"
 
         forensic_rows = [
-            ("✅ PASS" if kyc["aadhaar_linked"] else "🛑 FAIL", "CKYC & PAN-Aadhaar", f"{kyc['ckyc_id']} ({kyc['pan_number']})"),
-            ("✅ CLEAR" if not kyc["aml_sanction_hit"] else "🛑 HIT", "UN/OFAC/RBI AML & PEP", f"Name Match: {kyc['name_match_score']}%"),
-            ("✅ CLEAN" if not aa["circular_txn_flag"] else "🛑 FRAUD", "AA Circular Txn Graph", "12M Credit/Debit Loop Check"),
-            ("✅ NORMAL" if aa["salary_spike_pct"] <= 30 else "⚠️ SPIKE", "AA Cashflow Spike", f"3M vs 12M Avg: +{aa['salary_spike_pct']}%"),
-            ("✅ 0 BOUNCE" if aa["ecs_bounces_last_6m"] == 0 else f"⚠️ {aa['ecs_bounces_last_6m']} BOUNCE", "ECS Bounce Check (6M)", f"{aa['ecs_bounces_last_6m']} Bounce(s) in 6M"),
-            ("✅ NONE" if shocks["hidden_debt_emi"] == 0 else "⚠️ FOUND", "Shadow Debt Check", f"₹{shocks['hidden_debt_emi']:,.0f}/mth Undeclared"),
+            ("Pass" if kyc["aadhaar_linked"] else "Fail", "green" if kyc["aadhaar_linked"] else "red",
+             "CKYC & PAN-Aadhaar", f"{kyc['ckyc_id']} ({kyc['pan_number']})"),
+            ("Clear" if not kyc["aml_sanction_hit"] else "Hit", "green" if not kyc["aml_sanction_hit"] else "red",
+             "AML & PEP Screening", f"Name Match: {kyc['name_match_score']}%"),
+            ("Clean" if not aa["circular_txn_flag"] else "Fraud Flag", "green" if not aa["circular_txn_flag"] else "red",
+             "Circular Transactions", "12M Credit/Debit Loop Check"),
+            ("Normal" if aa["salary_spike_pct"] <= 30 else "Spike Flag", "green" if aa["salary_spike_pct"] <= 30 else "amber",
+             "Cashflow Spike", f"3M vs 12M Avg: +{aa['salary_spike_pct']}%"),
+            (bounce_lbl, bounce_tone,
+             "ECS Bounces (6M)", f"{bounces} bounce(s) in trailing 6M"),
+            ("None" if shocks["hidden_debt_emi"] == 0 else "Detected", "green" if shocks["hidden_debt_emi"] == 0 else "amber",
+             "Undeclared Debt", f"₹{shocks['hidden_debt_emi']:,.0f}/mo"),
         ]
-        st.dataframe(
-            pd.DataFrame(forensic_rows, columns=["Status", "Forensic Check", "Telemetry"]),
-            use_container_width=True,
-            hide_index=True,
-        )
+        render_status_table(forensic_rows, ["Status", "Forensic Check", "Details"])
 
     with f_col2:
-        st.markdown("#### 🏠 Checkpoint 5: CERSAI Collateral & Dual Valuation")
+        st.markdown("#### CERSAI Collateral & Dual Valuation")
         prop = raw_profile["property_cersai_api"]
         vdoc = raw_profile["valuation_doc_api"]
+        age_ok = prop["residual_age_years"] >= stress_m["tenor"] + 5
+        val_aligned = stress_m["val_inflation_pct"] <= 20
 
         prop_rows = [
-            ("✅ CLEAR" if not prop["existing_lien_found"] else "🛑 LIEN HIT", "CERSAI Lien Search", f"{prop['encumbrance_lender']}"),
-            ("✅ VERIFIED" if prop["rera_registered"] else "🛑 INVALID", "RERA Registration", f"{prop['rera_id']} ({prop['property_stage']})"),
-            ("✅ RECORDED", "Valuation 1 (Internal)", f"₹{vdoc['valuation_1_internal']:,.0f}"),
-            ("✅ DUAL VAL" if rbi_comp["requires_dual_valuation"] else "ℹ️ SINGLE", "Valuation 2 (External)", f"₹{vdoc['valuation_2_external']:,.0f}"),
-            ("✅ ALIGNED" if stress_m["val_inflation_pct"] <= 20 else f"⚠️ +{stress_m['val_inflation_pct']}%", "NHB RESIDEX Benchmark", f"₹{vdoc['residex_circle_benchmark']:,.0f} (Decl: ₹{vdoc['declared_property_value']:,.0f})"),
-            ("✅ PASS" if prop["residual_age_years"] >= stress_m["tenor"] + 5 else "🛑 BREACH", "Residual Property Age", f"{prop['residual_age_years']}Y Age vs {stress_m['tenor']}Y Tenor"),
+            ("Clear" if not prop["existing_lien_found"] else "Lien Hit", "green" if not prop["existing_lien_found"] else "red",
+             "CERSAI Lien Search", f"{prop['encumbrance_lender']}"),
+            ("Verified" if prop["rera_registered"] else "Unregistered", "green" if prop["rera_registered"] else "red",
+             "RERA Registration", f"{prop['rera_id']} ({prop['property_stage']})"),
+            ("Recorded", "neutral",
+             "Valuation 1 (Internal)", f"₹{vdoc['valuation_1_internal']:,.0f}"),
+            ("Dual Val" if rbi_comp["requires_dual_valuation"] else "Single Val", "neutral",
+             "Valuation 2 (External)", f"₹{vdoc['valuation_2_external']:,.0f}"),
+            ("Aligned" if val_aligned else f"+{stress_m['val_inflation_pct']}%", "green" if val_aligned else "amber",
+             "NHB RESIDEX Benchmark", f"₹{vdoc['residex_circle_benchmark']:,.0f} (Declared: ₹{vdoc['declared_property_value']:,.0f})"),
+            ("Pass" if age_ok else "Breach", "green" if age_ok else "red",
+             "Residual Property Age", f"{prop['residual_age_years']}Y age vs {stress_m['tenor']}Y tenor"),
         ]
-        st.dataframe(
-            pd.DataFrame(prop_rows, columns=["Status", "Property Check", "Registry / Valuation"]),
-            use_container_width=True,
-            hide_index=True,
-        )
+        render_status_table(prop_rows, ["Status", "Property Check", "Details"])
 
     st.markdown("---")
-    st.markdown("#### 📄 Digital Document Verification & Live PDF Metadata Tamper Sandbox")
+    st.markdown("#### PDF Metadata & Text Inspection Sandbox")
 
     doc_res = pipeline_out["doc_forensics"]
     d_col1, d_col2 = st.columns([1.2, 1])
@@ -602,89 +1053,95 @@ with tab3:
     with d_col1:
         if doc_res["tamper_detected"]:
             st.error(
-                f"**🛑 DOCUMENT FORGERY / TAMPERING DETECTED**\n\n"
-                f"- **Active Document Source:** `{doc_res['source']}`\n"
-                f"- **PDF Creator / Producer Signature:** `{doc_res['creator_tool']}`\n"
-                f"- **CreationDate == ModDate Integrity:** `{doc_res['date_match']}`\n"
-                f"- **Forensic Verdict:** `{doc_res['status']}`"
+                f"**Document Tampering Detected**\n\n"
+                f"- **Source:** {doc_res['source']}\n"
+                f"- **Creator / Producer:** {doc_res['creator_tool']}\n"
+                f"- **CreationDate == ModDate:** {doc_res['date_match']}\n"
+                f"- **Verdict:** {doc_res['status']}"
             )
         else:
             st.success(
-                f"**✅ CRYPTOGRAPHICALLY AUTHENTIC DOCUMENT**\n\n"
-                f"- **Active Document Source:** `{doc_res['source']}`\n"
-                f"- **PDF Creator / Producer Signature:** `{doc_res['creator_tool']}`\n"
-                f"- **CreationDate == ModDate Integrity:** `{doc_res['date_match']}`\n"
-                f"- **Extracted PAN Match:** `{doc_res['pan_verified_in_doc']}`"
+                f"**Document Metadata Passed**\n\n"
+                f"- **Source:** {doc_res['source']}\n"
+                f"- **Creator / Producer:** {doc_res['creator_tool']}\n"
+                f"- **CreationDate == ModDate:** {doc_res['date_match']}\n"
+                f"- **PAN Check:** {doc_res['pan_verified_in_doc']}"
             )
 
     with d_col2:
         st.file_uploader(
-            "🔬 Optional Override: Drop any PDF (Payslip / Sale Deed) to test live pypdf Tamper & OCR Forensics",
+            "Upload a PDF (Payslip / Sale Deed) to test live pypdf metadata checks",
             type=["pdf"],
             key="live_pdf_uploader",
-            help="Leave empty to use the applicant's pre-loaded DigiLocker/Perfios payload. Upload a PDF from data/sample_docs/ to test live override.",
+            help="Leave empty to use the applicant profile payload, or upload a file from data/sample_docs/.",
         )
 
 
 # ------------------------------------------------------------------------------
-# TAB 4: RBI/NHB COMPLIANCE, AUTO-KFS & 3-LAYER AUDIT (CHECKPOINTS 6, 7 & 8)
+# TAB 4: RBI/NHB COMPLIANCE, AUTO-KFS & AUDIT PACKET
 # ------------------------------------------------------------------------------
 with tab4:
-    st.subheader("Statutory RBI / NHB Compliance Guardrails, Auto-KFS & Immutable Governance")
+    st.subheader("Compliance Guardrails, Key Facts Statement & Audit Packet")
 
-    comp_col1, comp_col2 = st.columns([1.1, 1])
+    comp_col1, comp_col2 = st.columns([1, 1])
 
     with comp_col1:
-        st.markdown("#### 📜 Auto-Generated Key Facts Statement (KFS) — RBI Fair Practices Code")
+        st.markdown("#### Key Facts Statement (KFS)")
         kfs = rbi_comp["kfs_statement"]
         st.markdown(
             f"""
             <div class="kfs-box">
-                <h4 style="margin-top:0; color:#60a5fa;">KEY FACTS STATEMENT (KFS) • {kfs['kfs_reference_id']}</h4>
-                <p style="margin:0.25rem 0;"><b>1. Loan Product & Sanctioned Amount:</b> {kfs['loan_product']} — {kfs['sanctioned_principal']}</p>
-                <p style="margin:0.25rem 0;"><b>2. Nominal Interest Rate (ROI):</b> {kfs['base_interest_rate_roi']}</p>
-                <p style="margin:0.25rem 0; color:#34d399;"><b>3. All-In Annual Percentage Rate (APR):</b> {kfs['all_in_apr_pct']}</p>
-                <p style="margin:0.25rem 0;"><b>4. Upfront Fee Schedule:</b> {kfs['upfront_fee_breakdown']}</p>
-                <p style="margin:0.25rem 0;"><b>5. Repayment Schedule & EMI:</b> {kfs['monthly_emi']}</p>
-                <p style="margin:0.25rem 0;"><b>6. RBI Fair Lending Penal Charge Clause:</b> {kfs['penal_charge_policy']}</p>
-                <p style="margin:0.25rem 0;"><b>7. Foreclosure / Prepayment Mandate:</b> {kfs['foreclosure_policy']}</p>
-                <p style="margin:0.25rem 0;"><b>8. Statutory Original Deed Release SLA:</b> {kfs['document_release_sla']}</p>
-                <p style="margin:0.25rem 0;"><b>9. Disbursement Control:</b> {rbi_comp['disbursement_guardrail']}</p>
+                <h4>KEY FACTS STATEMENT &nbsp;·&nbsp; {html.escape(kfs['kfs_reference_id'])}</h4>
+                <p><b>1. Product &amp; Sanction:</b> {html.escape(kfs['loan_product'])} — {html.escape(kfs['sanctioned_principal'])}</p>
+                <p><b>2. Interest Rate (ROI):</b> {html.escape(kfs['base_interest_rate_roi'])}</p>
+                <p style="color:#34d399;"><b>3. Estimated All-In APR:</b> {html.escape(kfs['all_in_apr_pct'])}</p>
+                <p><b>4. Upfront Fees:</b> {html.escape(kfs['upfront_fee_breakdown'])}</p>
+                <p><b>5. Monthly EMI:</b> {html.escape(kfs['monthly_emi'])}</p>
+                <p><b>6. Penal Charge Policy:</b> {html.escape(kfs['penal_charge_policy'])}</p>
+                <p><b>7. Foreclosure Policy:</b> {html.escape(kfs['foreclosure_policy'])}</p>
+                <p><b>8. Deed Release SLA:</b> {html.escape(kfs['document_release_sla'])}</p>
+                <p><b>9. Disbursement Control:</b> {html.escape(rbi_comp['disbursement_guardrail'])}</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.markdown("#### 🗣️ Standardized Bilingual Borrower Communication (English & Hindi)")
+        st.markdown("#### Bilingual Borrower Notice (English & Hindi)")
         vn = final_out["vernacular_notice"]
-        st.warning(
+        st.info(
             f"**{vn['notice_type']}**\n\n"
             f"- **English:** {vn['english_reason']}\n"
-            f"- **हिन्दी (Vernacular):** {vn['hindi_vernacular']}"
+            f"- **हिन्दी:** {vn['hindi_vernacular']}"
         )
 
     with comp_col2:
-        st.markdown("#### 🛡️ 3-Layer Supervisory Audit & Governance Packet")
+        st.markdown("#### Governance & SHA-256 Audit Packet")
         audit_pkt = final_out["audit_packet"]
 
-        st.code(
-            f"SHA-256 Payload Signature: {audit_pkt['sha256_payload_signature']}\n"
-            f"Timestamp (UTC):           {audit_pkt['audit_timestamp_utc']}\n"
-            f"Model & Explainer:         {audit_pkt['layer_2_model_risk_mrmf']['model_version']}",
-            language="yaml",
+        st.markdown(
+            f"""
+            <div class="digest-box">
+                <div class="digest-row"><span class="digest-key">SHA-256 Digest</span><span class="digest-val">{html.escape(audit_pkt['sha256_payload_signature'])}</span></div>
+                <div class="digest-row"><span class="digest-key">Timestamp UTC</span><span class="digest-val">{html.escape(audit_pkt['audit_timestamp_utc'])}</span></div>
+                <div class="digest-row"><span class="digest-key">Model Version</span><span class="digest-val">{html.escape(audit_pkt['layer_2_model_risk_mrmf']['model_version'])}</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
-        audit_layers_df = pd.DataFrame([
-            ("✅ PASS", "Layer 1: IS Audit (IT GRC)", "TLS 1.3 DPI | Zero Device Harvest | SHA-256"),
-            ("✅ PASS", "Layer 2: Model Risk (MRMF)", "TreeSHAP XAI | 0 Proxy Bias | RBAP & Trim"),
-            ("✅ PASS", "Layer 3: SBR & FPC Audit", f"LTV {stress_m['ltv']}%<={stress_m['statutory_ltv_cap']}% | KFS APR | CERSAI"),
-        ], columns=["Status", "Audit Layer", "Verification Telemetry"])
-        st.dataframe(audit_layers_df, use_container_width=True, hide_index=True)
+        layer3_ok = cp6_ok and (not raw_profile["property_cersai_api"]["existing_lien_found"])
+        audit_rows = [
+            ("Pass", "green", "Layer 1: IS Audit (IT GRC)", "Consented DPI · Zero Device Harvest · SHA-256 Signed"),
+            ("Pass", "green", "Layer 2: Model Risk (MRMF)", "TreeSHAP XAI · 0 Proxy Bias · RBAP & Auto-Trim"),
+            ("Pass" if layer3_ok else "Alert", "green" if layer3_ok else "red",
+             "Layer 3: SBR & FPC Audit", f"LTV {stress_m['ltv']}% vs {stress_m['statutory_ltv_cap']}% Cap · KFS APR · CERSAI"),
+        ]
+        render_status_table(audit_rows, ["Status", "Audit Section", "Summary"])
 
         dl_col1, dl_col2 = st.columns(2)
         with dl_col1:
             st.download_button(
-                label="📥 Audit Packet (JSON)",
+                label="Audit Packet (JSON)",
                 data=json.dumps(audit_pkt, indent=2, ensure_ascii=False),
                 file_name=f"Audit_Packet_{selected_app_id}_{product_mode}.json",
                 mime="application/json",
@@ -702,7 +1159,7 @@ with tab4:
                 f"SHA-256 Audit Hash: {audit_pkt['sha256_payload_signature']}\n"
             )
             st.download_button(
-                label="📄 KFS & Notice (TXT)",
+                label="KFS & Notice (TXT)",
                 data=kfs_text.encode("utf-8"),
                 file_name=f"KFS_Decision_{selected_app_id}.txt",
                 mime="text/plain",

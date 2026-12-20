@@ -8,3 +8,6 @@ submission/
 
 /*.pdf
 !data/sample_docs/*.pdf
+
+utils/
+data/nhb_residex_benchmarks.csv
