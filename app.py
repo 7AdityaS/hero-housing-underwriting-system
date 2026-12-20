@@ -483,8 +483,7 @@ selected_product_label = st.sidebar.radio(
 product_mode = "LAP" if "LAP" in selected_product_label else "HL"
 is_lap = product_mode == "LAP"
 
-st.sidebar.markdown("---")
-st.sidebar.markdown('<div class="sidebar-section">3. Stress Test Overrides</div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="sidebar-section" style="border-top: 1px solid #1f2937; padding-top: 0.85rem; margin-top: 0.15rem;">3. Stress Test Overrides</div>', unsafe_allow_html=True)
 state_key = f"{selected_app_id}_{product_mode}"
 
 st.sidebar.caption("Applicant Shocks")
