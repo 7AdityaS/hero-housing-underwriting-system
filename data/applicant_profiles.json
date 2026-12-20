@@ -1,0 +1,242 @@
+{
+  "APP_001": {
+    "profile_label": "APP_001: Rohan Sharma (Prime Salaried - Home Loan - Instant Approve)",
+    "default_product": "HL",
+    "requested_loan_amount": 4500000,
+    "requested_tenor_years": 20,
+    "base_roi_hl": 8.90,
+    "applicant_age": 32,
+    "declared_monthly_income": 125000,
+    "kyc_aml_api": {
+      "pan_number": "ABCPS1234K",
+      "ckyc_id": "CKYC-9988221100",
+      "aadhaar_linked": true,
+      "aml_sanction_hit": false,
+      "pep_flag": false,
+      "name_match_score": 99.2
+    },
+    "bureau_cibil_api": {
+      "bureau_score": 785,
+      "bureau_existing_emi": 12000,
+      "dpd_last_12m_max": 0,
+      "enquiries_last_3m": 1,
+      "credit_utilization_pct": 22.0,
+      "credit_vintage_months": 84
+    },
+    "aa_cashflow_api": {
+      "aa_verified_income": 124000,
+      "avg_monthly_balance": 185000,
+      "ecs_bounces_last_6m": 0,
+      "circular_txn_flag": false,
+      "salary_spike_pct": 4.2
+    },
+    "epfo_gst_api": {
+      "employment_type": "Salaried",
+      "employer_name": "Tata Consultancy Services Ltd",
+      "epfo_implied_salary": 125000,
+      "form26as_tds_salary": 124500,
+      "job_vintage_years": 6.5,
+      "dscr": 2.4
+    },
+    "property_cersai_api": {
+      "property_id": "PROP-MUM-400706-88",
+      "pincode": "400706",
+      "city_tier": "Tier-1 (Navi Mumbai)",
+      "property_stage": "Ready-to-Move",
+      "rera_registered": true,
+      "rera_id": "P51700024811",
+      "existing_lien_found": false,
+      "encumbrance_lender": "None",
+      "residual_age_years": 42
+    },
+    "valuation_doc_api": {
+      "declared_property_value": 6200000,
+      "valuation_1_internal": 6100000,
+      "valuation_2_external": 6000000,
+      "residex_circle_benchmark": 5900000,
+      "pdf_creator_tag": "Finacle Core Banking / DigiLocker e-Sign v4.2",
+      "creation_matches_mod_date": true,
+      "is_tampered": false
+    }
+  },
+  "APP_002": {
+    "profile_label": "APP_002: Mehta Enterprises (Self-Employed - LAP - Borderline Refer)",
+    "default_product": "LAP",
+    "requested_loan_amount": 6000000,
+    "requested_tenor_years": 15,
+    "base_roi_hl": 9.10,
+    "applicant_age": 44,
+    "declared_monthly_income": 175000,
+    "kyc_aml_api": {
+      "pan_number": "AAECM5566P",
+      "ckyc_id": "CKYC-4455112299",
+      "aadhaar_linked": true,
+      "aml_sanction_hit": false,
+      "pep_flag": false,
+      "name_match_score": 94.5
+    },
+    "bureau_cibil_api": {
+      "bureau_score": 705,
+      "bureau_existing_emi": 28000,
+      "dpd_last_12m_max": 15,
+      "enquiries_last_3m": 3,
+      "credit_utilization_pct": 54.0,
+      "credit_vintage_months": 60
+    },
+    "aa_cashflow_api": {
+      "aa_verified_income": 158000,
+      "avg_monthly_balance": 95000,
+      "ecs_bounces_last_6m": 1,
+      "circular_txn_flag": false,
+      "salary_spike_pct": 18.5
+    },
+    "epfo_gst_api": {
+      "employment_type": "Self-Employed (MSME)",
+      "employer_name": "Mehta Auto Components Pvt Ltd (GSTN Active)",
+      "epfo_implied_salary": 155000,
+      "form26as_tds_salary": 160000,
+      "job_vintage_years": 4.0,
+      "dscr": 1.55
+    },
+    "property_cersai_api": {
+      "property_id": "PROP-PUN-411014-19",
+      "pincode": "411014",
+      "city_tier": "Tier-1 (Pune Commercial)",
+      "property_stage": "Ready-to-Move",
+      "rera_registered": true,
+      "rera_id": "P52100009912",
+      "existing_lien_found": false,
+      "encumbrance_lender": "None",
+      "residual_age_years": 28
+    },
+    "valuation_doc_api": {
+      "declared_property_value": 9800000,
+      "valuation_1_internal": 9600000,
+      "valuation_2_external": 9500000,
+      "residex_circle_benchmark": 9400000,
+      "pdf_creator_tag": "GSTN Portal / Perfios Statement Analyzer",
+      "creation_matches_mod_date": true,
+      "is_tampered": false
+    }
+  },
+  "APP_003": {
+    "profile_label": "APP_003: Vikram Desai (Income Inflation & PDF Tamper - Fraud Reject)",
+    "default_product": "HL",
+    "requested_loan_amount": 4800000,
+    "requested_tenor_years": 20,
+    "base_roi_hl": 9.25,
+    "applicant_age": 29,
+    "declared_monthly_income": 140000,
+    "kyc_aml_api": {
+      "pan_number": "BBXPD9988L",
+      "ckyc_id": "CKYC-7733110044",
+      "aadhaar_linked": true,
+      "aml_sanction_hit": false,
+      "pep_flag": false,
+      "name_match_score": 89.0
+    },
+    "bureau_cibil_api": {
+      "bureau_score": 640,
+      "bureau_existing_emi": 22000,
+      "dpd_last_12m_max": 30,
+      "enquiries_last_3m": 6,
+      "credit_utilization_pct": 78.0,
+      "credit_vintage_months": 24
+    },
+    "aa_cashflow_api": {
+      "aa_verified_income": 72000,
+      "avg_monthly_balance": 14000,
+      "ecs_bounces_last_6m": 3,
+      "circular_txn_flag": true,
+      "salary_spike_pct": 62.0
+    },
+    "epfo_gst_api": {
+      "employment_type": "Salaried",
+      "employer_name": "Unverified Consultancy Services",
+      "epfo_implied_salary": 68000,
+      "form26as_tds_salary": 70000,
+      "job_vintage_years": 1.2,
+      "dscr": 0.95
+    },
+    "property_cersai_api": {
+      "property_id": "PROP-SUR-395007-44",
+      "pincode": "395007",
+      "city_tier": "Tier-2 (Surat)",
+      "property_stage": "Under-Construction",
+      "rera_registered": true,
+      "rera_id": "PR/GJ/SURAT/001122",
+      "existing_lien_found": false,
+      "encumbrance_lender": "None",
+      "residual_age_years": 48
+    },
+    "valuation_doc_api": {
+      "declared_property_value": 7200000,
+      "valuation_1_internal": 5600000,
+      "valuation_2_external": 5500000,
+      "residex_circle_benchmark": 5400000,
+      "pdf_creator_tag": "Canva PDF Editor / ilovepdf Modification Engine",
+      "creation_matches_mod_date": false,
+      "is_tampered": true
+    }
+  },
+  "APP_004": {
+    "profile_label": "APP_004: Anita Nair (High Income but CERSAI Lien Hit - Property Reject)",
+    "default_product": "HL",
+    "requested_loan_amount": 6500000,
+    "requested_tenor_years": 20,
+    "base_roi_hl": 8.85,
+    "applicant_age": 38,
+    "declared_monthly_income": 210000,
+    "kyc_aml_api": {
+      "pan_number": "ANRPN4422Q",
+      "ckyc_id": "CKYC-1100992288",
+      "aadhaar_linked": true,
+      "aml_sanction_hit": false,
+      "pep_flag": false,
+      "name_match_score": 98.5
+    },
+    "bureau_cibil_api": {
+      "bureau_score": 795,
+      "bureau_existing_emi": 15000,
+      "dpd_last_12m_max": 0,
+      "enquiries_last_3m": 1,
+      "credit_utilization_pct": 18.0,
+      "credit_vintage_months": 110
+    },
+    "aa_cashflow_api": {
+      "aa_verified_income": 210000,
+      "avg_monthly_balance": 320000,
+      "ecs_bounces_last_6m": 0,
+      "circular_txn_flag": false,
+      "salary_spike_pct": 3.0
+    },
+    "epfo_gst_api": {
+      "employment_type": "Salaried",
+      "employer_name": "Infosys Ltd",
+      "epfo_implied_salary": 210000,
+      "form26as_tds_salary": 210000,
+      "job_vintage_years": 9.0,
+      "dscr": 2.9
+    },
+    "property_cersai_api": {
+      "property_id": "PROP-BLR-560102-09",
+      "pincode": "560102",
+      "city_tier": "Tier-1 (Bengaluru HSR)",
+      "property_stage": "Ready-to-Move",
+      "rera_registered": true,
+      "rera_id": "PRM/KA/RERA/1251/446",
+      "existing_lien_found": true,
+      "encumbrance_lender": "HDFC Bank Ltd (Active Mortgage Charge #CERSAI-88412)",
+      "residual_age_years": 35
+    },
+    "valuation_doc_api": {
+      "declared_property_value": 9000000,
+      "valuation_1_internal": 8900000,
+      "valuation_2_external": 8800000,
+      "residex_circle_benchmark": 8750000,
+      "pdf_creator_tag": "Kaveri Online Services / DigiLocker Verified",
+      "creation_matches_mod_date": true,
+      "is_tampered": false
+    }
+  }
+}

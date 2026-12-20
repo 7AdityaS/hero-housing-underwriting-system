@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.vscode/
+.DS_Store
+
+*.pptx
+submission/
+
+/*.pdf
+!data/sample_docs/*.pdf
