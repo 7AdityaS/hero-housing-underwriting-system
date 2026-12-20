@@ -50,8 +50,3 @@ Select any profile in the left sidebar and toggle between **Home Loan (HL)** and
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-Optional — regenerate the clean and tampered sample PDFs in `data/sample_docs/` from the project root:
-```bash
-python scripts/generate_sample_pdfs.py
-```
